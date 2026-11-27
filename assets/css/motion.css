@@ -1,0 +1,124 @@
+/* ==========================================================================
+   VITTORIA HUB — Motion design system
+   One set of tokens and primitives for every page.
+   Rules: transform/opacity only, no layout animation, no scroll hijack.
+   ========================================================================== */
+
+:root {
+  /* Duration scale */
+  --motion-1: 120ms;   /* feedback, press */
+  --motion-2: 220ms;   /* hover, small state changes */
+  --motion-3: 360ms;   /* panels, menus */
+  --motion-4: 560ms;   /* cards, larger surfaces */
+  --motion-5: 800ms;   /* page-level reveals */
+
+  /* Easing scale */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Reveal distance */
+  --reveal-y: 22px;
+  --reveal-x: 26px;
+}
+
+/* ---------- Reveal primitives ---------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y), 0);
+  transition:
+    opacity var(--motion-5) var(--ease-out),
+    transform var(--motion-5) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal="left"] { transform: translate3d(calc(var(--reveal-x) * -1), 0, 0); }
+[data-reveal="right"] { transform: translate3d(var(--reveal-x), 0, 0); }
+[data-reveal="scale"] { transform: scale3d(0.975, 0.975, 1); }
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Stagger children by setting --i on each child. */
+[data-stagger] > * {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity var(--motion-4) var(--ease-out),
+    transform var(--motion-4) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+[data-stagger].is-in > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Page transitions ---------- */
+
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) {
+  animation: vhPageOut var(--motion-2) var(--ease-exit) both;
+}
+::view-transition-new(root) {
+  animation: vhPageIn var(--motion-3) var(--ease-out) both;
+}
+@keyframes vhPageOut {
+  to { opacity: 0; transform: scale(0.996); }
+}
+@keyframes vhPageIn {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+}
+
+/* ---------- Feedback + microinteractions ---------- */
+
+.btn:active { transform: translateY(0) scale(0.985); }
+.link-arrow:active { transform: translateX(1px); }
+
+/* Keep hover-only motion off touch screens. */
+@media (hover: hover) and (pointer: fine) {
+  .link-arrow:hover svg { transform: translate(2px, -2px); }
+}
+
+/* ---------- Menu timings ---------- */
+
+.mega {
+  transition:
+    opacity var(--motion-2) var(--ease-out),
+    visibility var(--motion-2) var(--ease-out),
+    transform var(--motion-3) var(--ease-out);
+}
+.mobile-menu {
+  transition:
+    clip-path var(--motion-5) var(--ease-out),
+    opacity var(--motion-3) var(--ease-out),
+    visibility var(--motion-3) var(--ease-out);
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (scripting: none) {
+  [data-reveal],
+  [data-stagger] > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-stagger] > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
